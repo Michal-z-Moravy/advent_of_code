@@ -21,6 +21,7 @@ def part1():
         math.ceil(math.sqrt((password_start+password_len-len(orig_text))*2))+1)
     for i in range(1, target_n):
         text = text + text[i-1:2*i-1][::-1]
+        # print('step: '+str(i) + ' len: '+str(len(text)))
     return text[password_start-1:password_start-1+password_len]
 
 
@@ -33,15 +34,23 @@ def part2():
     target_n = int(
         math.ceil(math.sqrt((100000000000000+password_start+password_len-len(orig_text))*2))+1)
     i = 1
-    while len(text) < target_n:
+    bounds = []
+    while len(text) < target_n*2:
         new_text = text + text[i-1:2*i-1][::-1]
         i += 1
-        if (((len(text)*len(text)+1)//2) < (100000000000000+password_start)) and (((len(new_text)*len(new_text)+1)//2) > (100000000000000+password_start)):
-            break
+        if not bounds:
+            if (((len(text)*len(text)+1)//2) < (100000000000000+password_start)) and (((len(new_text)*len(new_text)+1)//2) > (100000000000000+password_start)):
+                bounds = [len(text), len(new_text)]
         text = new_text
-    print(len(text))
-    print(len(new_text))
-    return 0
+    # print(bounds[0], bounds[1])
+    tmp = (bounds[0]*(bounds[0]+1)//2)+len(orig_text)
+    for x in range(bounds[0]+1, bounds[1]):
+        if (tmp<100000000000000+password_start) and (tmp+x>100000000000000+password_start):
+            offset = (100000000000000+password_start) - tmp - 1
+            # print(offset)
+            return(text[x-1:2*x-1][::-1][offset:offset+password_len])
+        tmp += x
+    return -1
 
 
 lin = [l.replace('\n', '') for l in util.get_input(2026, 8)]
